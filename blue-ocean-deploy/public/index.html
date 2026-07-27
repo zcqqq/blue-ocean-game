@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="蓝海突围：AI 驱动的蓝海战略创业经营模拟游戏">
+<title>蓝海突围 · 咖啡创业模拟</title>
+<style>
+  :root{
+    --abyss:#03101d;
+    --deep:#082036;
+    --card:#0d2b46;
+    --line:#1c4468;
+    --ink:#eaf4fb;
+    --dim:#8fb0c9;
+    --blue:#45b8ff;
+    --blue-deep:#1f7fd0;
+    --coral:#ff5f66;
+    --gold:#ffc95c;
+    --good:#3ddba4;
+    --bad:#ff6b70;
+    --serif:"Songti SC","STSong","Noto Serif SC","Source Han Serif SC",serif;
+    --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 500px at 70% -10%, #0d3a5e 0%, transparent 60%),
+      radial-gradient(900px 420px at 10% 110%, #0a2c49 0%, transparent 55%),
+      var(--abyss);
+    color:var(--ink);font-family:var(--sans);min-height:100vh;line-height:1.6;
+  }
+  #shell{max-width:640px;margin:0 auto;padding:0 14px 80px}
+  button{font-family:inherit;cursor:pointer}
+  .card{
+    background:linear-gradient(160deg,var(--card) 0%,#0a2440 100%);
+    border:1px solid var(--line);border-radius:14px;
+    padding:20px 18px;margin:14px 0;animation:rise .35s ease both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .eyebrow{font-size:11px;letter-spacing:.28em;color:var(--blue);margin:0 0 6px}
+  h1,h2{font-family:var(--serif);text-wrap:balance}
+  .muted{color:var(--dim);font-size:14px}
+  .btn{
+    display:inline-block;border:none;border-radius:10px;
+    background:linear-gradient(135deg,var(--blue) 0%,var(--blue-deep) 100%);
+    color:#04131f;font-weight:700;font-size:16px;padding:13px 28px;letter-spacing:.05em;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--line);font-weight:500}
+  .btn.wide{width:100%}
+  /* ---- 顶栏 ---- */
+  header{position:sticky;top:0;z-index:9;
+    background:var(--abyss);border-bottom:1px solid var(--line);
+    margin:0 -14px;padding:10px 14px 10px;}
+  .statbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .shopname{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:.03em;margin-right:auto}
+  .stat{font-size:13px;color:var(--dim);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .stat b{color:var(--ink);font-size:15px;font-weight:600}
+  .stat.cash b{color:var(--gold)}
+  .stat.profit b.up{color:var(--good)} .stat.profit b.down{color:var(--bad)}
+  .stat .star{color:var(--blue);letter-spacing:.05em}
+  /* ---- 布局图 ---- */
+  .canvas-wrap{background:rgba(255,255,255,.02);border:1px solid var(--line);
+    border-radius:10px;padding:8px 8px 2px;margin-top:8px}
+  .canvas-cap{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);
+    padding:0 4px 2px;letter-spacing:.06em}
+  .canvas-cap .you{color:var(--blue)} .canvas-cap .rival{color:var(--coral)}
+  svg{display:block;width:100%;height:auto}
+  #cv{max-height:180px;margin:0 auto}
+  /* ---- 工具切换 ---- */
+  .tab-row{display:flex;gap:6px;margin-top:8px}
+  .tab{flex:1;font-size:12px;letter-spacing:.12em;padding:6px 4px;border-radius:8px;
+    border:1px solid var(--line);background:transparent;color:var(--dim)}
+  .tab.on{color:var(--blue);border-color:var(--blue-deep);background:rgba(69,184,255,.07)}
+  .errc-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 2px 8px}
+  .errc-cell{border:1px dashed var(--line);border-radius:8px;padding:6px 9px;min-height:58px}
+  .errc-cell h5{margin:0;font-size:10.5px;letter-spacing:.18em}
+  .errc-cell ul{margin:4px 0 0;padding:0;list-style:none;font-size:12px;color:var(--ink)}
+  .errc-cell li{padding:1px 0}
+  .errc-cell li.hl{color:var(--gold);animation:pop .45s}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+  /* ---- 效用定位图 / 六路径 ---- */
+  .umap{overflow-x:auto;margin:10px 0 2px}
+  .umap table{border-collapse:collapse;width:100%;font-size:11.5px}
+  .umap th,.umap td{border:1px solid var(--line);padding:4px 7px;text-align:center;color:var(--dim);white-space:nowrap}
+  .umap th{color:var(--blue);font-weight:500}
+  .umap th.lever{text-align:left}
+  .umap td.pain{color:var(--bad);font-weight:700;font-size:13px}
+  .umap td.focus{color:var(--gold)}
+  .umap-note{font-size:12.5px;color:var(--dim);margin:8px 0 10px}
+  .paths-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 2px}
+  .pchip{font-size:11.5px;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:#4f7085}
+  .pchip.on{color:var(--blue);border-color:var(--blue-deep);background:rgba(69,184,255,.08)}
+  .tool-cap{font-size:11px;letter-spacing:.2em;color:var(--dim);margin:14px 0 4px;text-align:center}
+  /* ---- 季报 / 复盘 ---- */
+  .rep-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+  .rep-cell{border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+  .rep-cell span{display:block;font-size:11px;color:var(--dim);letter-spacing:.12em}
+  .rep-cell b{font-size:17px;font-variant-numeric:tabular-nums}
+  .rep-cell b.up{color:var(--good)} .rep-cell b.down{color:var(--bad)}
+  .exp-ok{color:var(--good);font-size:13.5px;margin:8px 0 0}
+  .exp-miss{color:var(--bad);font-size:13.5px;margin:8px 0 0}
+  .exp-next{font-size:13px;color:var(--gold);border:1px dashed #96702a;border-radius:9px;padding:8px 12px;margin:10px 0 14px}
+  .hist{list-style:none;margin:4px 0 10px;padding:0;text-align:left;font-size:12.5px;color:#cfe2f0;
+    max-height:180px;overflow-y:auto;border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+  .hist li{padding:2px 0}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:7px}
+  /* ---- 主题选择 / 序章 ---- */
+  .seg{display:flex;gap:8px;margin:2px 0 12px}
+  .seg button{flex:1;font-size:14px;padding:10px 6px;border-radius:10px;
+    border:1px solid var(--line);background:transparent;color:var(--dim)}
+  .seg button.on{color:var(--blue);border-color:var(--blue-deep);background:rgba(69,184,255,.08)}
+  .prolog{list-style:none;margin:12px 0;padding:0}
+  .prolog li{font-size:14px;color:#d5e7f4;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .prolog li b,.prolog-sum b{color:var(--bad);font-weight:600}
+  .prolog-sum{font-size:14px;color:#d5e7f4;line-height:1.8;margin:12px 0 0}
+  .prolog-sum b{color:var(--gold)}
+  .prolog li,.prolog-sum,.prolog-btn{opacity:0;animation:rise .5s ease forwards;animation-delay:calc(var(--d)*.55s)}
+  .prolog-btn{margin-top:16px}
+  .quip{font-size:13.5px;color:var(--gold);border-top:1px dashed var(--line);
+    padding-top:9px;margin:2px 0 12px;line-height:1.7;animation:rise .4s ease}
+  .dot.blue{background:var(--blue)} .dot.red{background:var(--coral)} .dot.gold{background:var(--gold)}
+  /* ---- 事件卡 ---- */
+  .month-chip{font-size:11.5px;color:var(--dim);letter-spacing:.2em}
+  .ev-title{font-family:var(--serif);font-size:22px;margin:4px 0 8px;font-weight:700;line-height:1.4}
+  .ev-desc{font-size:14.5px;color:#d5e7f4;margin:0 0 14px;line-height:1.75}
+  .choice{
+    display:block;width:100%;text-align:left;
+    background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:11px;
+    color:var(--ink);padding:12px 14px;margin:9px 0;line-height:1.5;font-size:15px;
+    transition:border-color .15s;
+  }
+  .choice:hover{border-color:var(--blue)}
+  .choice:disabled{opacity:.45;cursor:not-allowed}
+  .choice .cost{display:block;font-size:12.5px;color:var(--dim);margin-top:2px;font-variant-numeric:tabular-nums}
+  /* ---- 反馈 ---- */
+  .tag{display:inline-block;font-size:11.5px;letter-spacing:.08em;border-radius:999px;
+    padding:3px 11px;margin-bottom:8px;border:1px solid}
+  .tag.blue{color:var(--blue);border-color:var(--blue-deep);background:rgba(69,184,255,.08)}
+  .tag.red{color:var(--coral);border-color:#a33;background:rgba(255,95,102,.08)}
+  .tag.gold{color:var(--gold);border-color:#96702a;background:rgba(255,201,92,.08)}
+  .fb-text{font-size:14.5px;color:#d5e7f4;line-height:1.75;margin:2px 0 10px}
+  .delta-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .delta{font-size:12.5px;border-radius:7px;padding:3px 9px;background:rgba(255,255,255,.05);
+    font-variant-numeric:tabular-nums;color:var(--dim)}
+  .delta.up{color:var(--good)} .delta.down{color:var(--bad)}
+  /* ---- 首页 / 结局 ---- */
+  .hero{text-align:center;padding:36px 8px 8px}
+  .hero .glyph{font-size:42px}
+  .hero h1{font-size:38px;margin:6px 0 2px;letter-spacing:.06em}
+  .hero .sub{color:var(--dim);font-size:14px}
+  .story{font-size:14.5px;line-height:1.9;color:#d5e7f4}
+  .story b{color:var(--gold);font-weight:600}
+  .name-row{display:flex;gap:8px;margin:14px 0 4px}
+  .name-row input{
+    flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;
+    color:var(--ink);font-size:15px;padding:11px 13px;font-family:inherit;min-width:0;
+  }
+  .name-row input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:transparent}
+  .dice{border:1px solid var(--line);background:transparent;border-radius:10px;color:var(--dim);
+    font-size:18px;padding:0 14px}
+  .end-rank{font-family:var(--serif);font-size:36px;color:var(--blue);margin:4px 0 2px}
+  .end-val{font-size:15px;color:var(--dim)}
+  .end-val b{font-size:38px;color:var(--gold);font-variant-numeric:tabular-nums;font-family:var(--serif)}
+  .end-line{font-size:14px;color:#d5e7f4;margin:10px 0}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0}
+  .best{color:var(--gold);font-size:13px;font-variant-numeric:tabular-nums}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);
+    background:var(--gold);color:#1c1607;font-size:14px;font-weight:600;
+    padding:10px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:99}
+  .toast.show{opacity:1}
+  footer{margin-top:30px;text-align:center;font-size:12px;color:#4f7085;letter-spacing:.05em}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .shake{animation:shake .3s}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
+    .prolog li,.prolog-sum,.prolog-btn{opacity:1!important}}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+
+</head>
+<body>
+<div id="shell">
+  <header id="hdr" hidden>
+    <div class="statbar">
+      <span class="shopname" id="hShop"></span>
+      <span class="stat">第 <b id="hMonth">1</b> 月</span>
+      <span class="stat cash">💰 <b id="hCash">50</b> 万</span>
+      <span class="stat profit">月利 <b id="hProfit">-2</b> 万</span>
+      <span class="stat">背离 <span class="star" id="hStar">☆☆☆</span></span>
+    </div>
+    <div class="tab-row">
+      <button class="tab on" id="tabCv">📈 战略布局图</button>
+      <button class="tab" id="tabEr">⊞ ERRC 坐标格 <span id="erN"></span></button>
+    </div>
+    <div class="canvas-wrap" id="cvWrap">
+      <div class="canvas-cap"><span>竞争要素上的投入水平</span><span><span class="you">━ 你</span>　<span class="rival">╌ 行业巨头</span></span></div>
+      <svg id="cv" viewBox="0 0 340 132" aria-label="战略布局图：你的价值曲线与行业巨头对比"></svg>
+    </div>
+    <div class="canvas-wrap" id="erWrap" hidden>
+      <div class="canvas-cap"><span>四步动作 → 新价值曲线</span><span>随决策自动记录</span></div>
+      <div class="errc-grid" id="errcGrid"></div>
+    </div>
+  </header>
+  <main id="screen"></main>
+  <div class="toast" id="toast"></div>
+  <footer>蓝海突围 · 据 MBA《蓝海战略》课程改编的经营模拟</footer>
+</div>
+
+<script>
+"use strict";
+/* ================= 数据 ================= */
+const F=["价格亲民","空间体验","便利快取","数字运营","社交裂变","品质口碑"];
+const RIVAL=[1,5,1.5,1.5,1,4.5];
+const START_F=[2,2,1.5,1,0.5,2.5];
+const NAMES=["鲸落咖啡","涟漪咖啡","半糖角落","巷口三号","北纬三十度","慢速漩涡","小蓝杯…隔壁","盐系咖啡"];
+/* 快捷创业方向 */
+const IDEAS=["咖啡店","奶茶店","健身房","剧本杀馆","宠物烘焙店","独立书店"];
+/* 定价走廊陷阱（BOSS: Price Corridor of the Mass） */
+const TRAP_EVENT={t:"定价的反噬",
+ d:"新品叫好不叫座：点评全是五星，复购曲线却断了崖。老周深夜发来一张图，标题是「Price Corridor of the Mass（大众价格走廊）」：X-box 和早期手机都在走廊外栽过跟头——效用再高，定价锁死了需求，就没有大众市场。",
+ c:[
+  {t:"回到走廊内：参考替代品价位，重新定价",cost:"利润 −1.5万/月 · 需求解锁",dProfit:-1.5,dF:{0:2,4:.5},untrap:true,tag:["蓝海 · 战略定价","blue"],
+   fb:"降价当周，复购率翻倍。战略定价不是卖得便宜，是从第一天就把大众需求圈进走廊里。"},
+  {t:"坚持高端定位，就服务少数人",cost:"⚠ 需求可能永久锁死",dProfit:-1,tag:["红海 · 小众孤岛","red"],
+   fb:"你把一片蓝海做成了漂亮的小水洼。产品没输，定价输了——这一课将写进你的最终估值。"}
+ ]};
+
+/* 事件：dCash 一次性现金，dProfit 每月利润增减，dF {要素:Δ}，tag [文本,色]，fb 点评 */
+const M_EARLY=[
+ {t:"对面的星巴克挂出了新招牌",d:"开业第一个月，对面星巴克装修一新，排队排到你门口。你的店冷冷清清，店员小美问：老板，我们怎么办？",
+  c:[
+   {t:"全场八折，正面迎战",cost:"利润 −1万/月",dProfit:-1,dF:{0:1},tag:["红海 · 价格战","red"],
+    fb:"客流多了一点，但每杯都在贴钱。你在和一个现金流是你一万倍的对手拼消耗——这就是红海的开局。"},
+   {t:"换更贵的豆子，拼品质",cost:"现金 −5万 · 利润 −0.5万/月",dCash:-5,dProfit:-.5,dF:{5:1},tag:["红海 · 传统差异化","red"],
+    fb:"品质上去了，成本也上去了。价值和成本你只能选一个——注意，这正是巨头们默认的游戏规则。"},
+   {t:"先不动，观察一周",cost:"无成本",tag:["观望","gold"],
+    fb:"没有动作也是一种动作。但你的曲线仍然是星巴克的缩水版：处处像它，处处不如它。"}
+  ]},
+ {t:"房东来了",d:"房东笑眯眯地递上新合同：租金上涨 30%。「你看对面星巴克都开了，这条街值钱了嘛。」",
+  c:[
+   {t:"咬牙续约，位置不能丢",cost:"现金 −8万",dCash:-8,tag:["红海 · 位置执念","red"],
+    fb:"「好位置」是传统咖啡馆的信仰。但注意：你为行业的惯例付了钱，客户真的在为它买单吗？"},
+   {t:"搬到二楼小铺，省下的钱留着",cost:"现金 −3万 · 利润 +1.5万/月",dCash:-3,dProfit:1.5,dF:{1:-1},errc:[1,"门店位置"],tag:["ERRC · 减少","blue"],
+    fb:"体验分掉了，但月租省下一大截。把行业标配减到标准以下，钱就从成本里长出来了。"}
+  ]},
+ {t:"美团业务员上门",d:"「老板，隔壁三家都上外卖了，就差你了。」平台抽成不低，但线上是个新入口。",
+  c:[
+   {t:"上外卖，顺便做个线上菜单",cost:"现金 −3万 · 利润 +1万/月",dCash:-3,dProfit:1,dF:{2:1,3:.5},errc:[3,"外卖渠道"],tag:["新要素 · 线上入口","blue"],
+    fb:"第一次，有人不进店也能买你的咖啡。注意这个感觉——需求可能在店门外。"},
+   {t:"拒绝，咖啡的灵魂在堂食",cost:"无成本",tag:["行业惯例","gold"],
+    fb:"「咖啡必须堂食」是行业的信仰，还是你的信仰？先记下这个问题。"}
+  ]},
+ {t:"投资人老周来访",d:"老周喝了口美式，在餐巾纸上画了两条线：「这是星巴克的曲线，这是你的。一模一样，就是矮一截。跟着巨头画曲线，永远只能喝汤。」他建议你花 3 万做一次客户调研。",
+  c:[
+   {t:"做！我想知道谁没有走进我的店",cost:"现金 −3万",dCash:-3,visual:"utility",tag:["蓝海 · 非客户视角","blue"],
+    fb:"老周点头：「问对了。别研究店里的人为什么来，去研究店外的人为什么不来——总需求 = 现有客户 + 非客户。」"}
+  ]}
+];
+
+/* 分支选择事件（第5月） */
+const M_BRANCH={t:"调研报告：三种没走进店里的人",d:"报告放在桌上，三类人从没成为你的客户。老周说：「选一片海。选定了，就别回头。」",visual:"tiers",
+ c:[
+  {t:"写字楼白领：想喝咖啡，但没时间坐店",cost:"→ 走「快取外卖」路线",branch:"A",path:1,tag:["非客户 · 第一层（不高兴）","blue"],
+   fb:"他们其实在消费咖啡，只是被「必须到店」劝退。你圈定了离你最近、也最庞大的一群非客户。"},
+  {t:"备考学生：需要的是座位，不是咖啡",cost:"→ 走「空间革命」路线",branch:"B",path:5,tag:["非客户 · 第二层（没想清）","blue"],
+   fb:"他们考虑过咖啡馆，又嫌贵嫌吵放弃了。也许你卖的根本不该是咖啡，而是一张安静的桌子。"},
+  {t:"社区宝妈和银发族：从没觉得咖啡馆和自己有关",cost:"→ 走「社区据点」路线",branch:"C",path:3,tag:["非客户 · 第三层（没想到）","blue"],
+   fb:"最远的一层非客户，也可能是最大的一片海。没人服务他们，是因为没人想过他们。"}
+ ]};
+
+const BRANCH_EVENTS={
+A:[
+ {t:"砍掉一半堂食区",d:"设计师给出方案：拆掉一半卡座，改成取餐吧台和外卖出餐口。小美有点舍不得那些沙发。",
+  c:[
+   {t:"拆！要快取，不要第三空间",cost:"现金 −6万 · 利润 +2万/月",dCash:-6,dProfit:2,dF:{1:-1.5,2:2},errc:[0,"堂食第三空间"],tag:["ERRC · 剔除","blue"],
+    fb:"你剔除了星巴克引以为傲的东西。沙发是它的武器，不该自动成为你的标配——白领要的是快，不是沙发。"},
+   {t:"留着吧，万一有人想坐",cost:"无成本",tag:["犹豫","gold"],
+    fb:"两头都想要，往往两头都不精。曲线上的每个高点，都要用别处的低点来换。"}
+  ]},
+ {t:"自研小程序",d:"外包团队报价 8 万：下单小程序，提前点、到店取，还能沉淀会员数据。",
+  c:[
+   {t:"上！数据要握在自己手里",cost:"现金 −8万 · 利润 +1万/月",dCash:-8,dProfit:1,dF:{3:2},errc:[3,"下单小程序"],later:[3,1],tag:["ERRC · 创造","blue"],
+    fb:"你创造了行业里没有的要素：每一单都变成了数据。星巴克知道哪个门店卖得好，你知道每个客户想要什么。"},
+   {t:"继续用外卖平台凑合",cost:"无成本",tag:["观望","gold"],
+    fb:"省了 8 万，但客户始终是平台的客户。入口握在别人手里，抽成就永远涨得比你的利润快。"}
+  ]},
+ {t:"「邀请好友，各得半价」",d:"运营实习生提议：把优惠券做成社交玩法，老客拉新客，双方各得一杯半价券。",
+  c:[
+   {t:"做裂变，让客户替你开店",cost:"现金 −4万 · 利润 +1万/月",dCash:-4,dProfit:1,dF:{4:2},errc:[3,"社交裂变"],later:[2,1],tag:["ERRC · 创造","blue"],
+    fb:"广告费变成了客户的咖啡钱。写字楼里一个群接一个群地炸开——增长第一次不靠门店位置了。"},
+   {t:"发传单，实在",cost:"现金 −2万",dCash:-2,tag:["行业惯例","gold"],
+    fb:"传单印得很精美，大多躺在写字楼垃圾桶里。老套路触达不了新人群。"}
+  ]},
+ {t:"定价的十字路口",d:"复购起来了。财务问：新客首杯到底定多少？隔壁便利店咖啡 10 元，星巴克 32 元。",
+  c:[
+   {t:"9.9 元引爆，先把人圈进来",cost:"现金 +6万 · 利润 −1万/月",dCash:6,dProfit:-1,dF:{0:1.5},errc:[1,"价格"],tag:["蓝海 · 战略定价","blue"],
+    fb:"单量爆了，短期现金涌进来，但每月都在补贴。低价买流量是柄双刃剑——记得利润要从别处长回来。"},
+   {t:"15 元站稳，健康增长",cost:"利润 +1万/月",dProfit:1,dF:{0:.5},errc:[1,"价格"],tag:["蓝海 · 战略定价","blue"],
+    fb:"比星巴克便宜一半，比便利店好喝一截。价格卡在两条曲线中间的空档上，不补贴也有人来。"},
+   {t:"29 元轻奢定价，对标巨头做高端",cost:"利润 +2万/月 · 价格亲民大降",dProfit:2,dF:{0:-1.5},trap:true,tag:["定价 · 走廊之外","gold"],
+    fb:"首月客单价漂亮极了。但老周盯着复购数据皱起了眉——尝鲜的人，会来第二次吗？"}
+  ]},
+ {t:"星巴克也上线「啡快」了",d:"巨头反应过来了：手机点单、到店快取，和你一模一样。小美慌了：「老板，他们抄我们！」",
+  c:[
+   {t:"深化背离：承诺出餐 3 分钟，超时免单",cost:"现金 −5万 · 便利快取再拉高",dCash:-5,dF:{2:1,3:.5},errc:[2,"出餐速度"],tag:["蓝海 · 深化曲线","blue"],
+    fb:"它能抄你的动作，抄不走你的整条曲线。它拖着几千家大店做快取，你是轻装上阵——把长板加到它跟不动为止。"},
+   {t:"投广告对轰，声量不能输",cost:"现金 −10万",dCash:-10,dF:{4:.5},tag:["红海 · 回流","red"],
+    fb:"你在巨头选的战场上花钱。声量确实大了些，但预算见底更快——这条路它可以陪你走十年。"}
+  ]},
+ {t:"写字楼物业找上门",d:"CBD 三栋写字楼的物业想合作：在大堂放你的自助咖啡站，员工扫码即取。",
+  c:[
+   {t:"签！把店开进客户的动线里",cost:"现金 −8万 · 利润 +3万/月",dCash:-8,dProfit:3,dF:{2:1},errc:[3,"写字楼咖啡站"],path:4,tag:["六路径 · 跨越互补场景","blue"],
+    fb:"客户在哪，店就在哪。你卖的从来不是「一家咖啡馆」，而是「工作日的那杯咖啡」——场景本身就是蓝海。"},
+   {t:"再等等，摊子别铺太大",cost:"无成本",tag:["观望","gold"],
+    fb:"稳妥，但窗口期不等人。物业转身找了另一家连锁品牌。"}
+  ]}
+],
+B:[
+ {t:"一张自习卡的设想",d:"你注意到每天下午都有学生占着卡座啃书，一杯美式坐五小时。与其赶走他们，不如——把座位变成商品？",
+  c:[
+   {t:"改造：付费自习室，咖啡免费续杯",cost:"现金 −12万 · 利润 +2.5万/月",dCash:-12,dProfit:2.5,dF:{1:1,2:1},errc:[3,"付费自习位"],path:5,tag:["六路径 · 功能情感重设","blue"],
+    fb:"整个行业卖咖啡送座位，你卖座位送咖啡。功能和情感的导向一翻转，「蹭座的」变成了付费主力。"},
+   {t:"贴告示：消费入座，限时两小时",cost:"利润 +0.5万/月",dProfit:.5,dF:{5:-.5},tag:["行业惯例","red"],
+    fb:"翻台率好了一点，差评也来了。你赶走的不是「蹭座的」，是一整片没人服务的需求。"}
+  ]},
+ {t:"怎么收费？",d:"决定做自习空间了。定价方案摆在桌上：按小时散卖，还是推月卡锁定长期？",
+  c:[
+   {t:"小程序订座 + 月卡体系",cost:"现金 −5万 · 利润 +2万/月",dCash:-5,dProfit:2,dF:{3:1.5},errc:[3,"订座与月卡"],later:[3,1],tag:["ERRC · 创造","blue"],
+    fb:"座位第一次有了「上座率」和「续费率」。你开始像经营 SaaS 一样经营一家咖啡馆。"},
+   {t:"到店扫码，按小时付",cost:"利润 +1万/月",dProfit:1,dF:{3:.5},tag:["新要素","blue"],
+    fb:"灵活，但客户来不来全看心情。锁定的收入才是抗周期的收入。"},
+   {t:"上来就推 2999 元年卡",cost:"现金 +10万 · 价格亲民大降",dCash:10,dProfit:1,dF:{0:-1.5},trap:true,tag:["定价 · 走廊之外","gold"],
+    fb:"预收款很暖。但柜台前问完价格转身就走的人，也肉眼可见地变多了。"}
+  ]},
+ {t:"菜单瘦身手术",d:"后厨吐槽：38 款花式咖啡，每天备料到崩溃。而自习的客人 90% 只点三样：美式、拿铁、茶。",
+  c:[
+   {t:"砍到只剩 5 款，无限续杯",cost:"利润 +1.5万/月",dCash:0,dProfit:1.5,dF:{5:-.5,0:.5},errc:[0,"花式菜单长尾"],tag:["ERRC · 剔除","blue"],
+    fb:"剔除花哨的长尾，成本立刻瘦身。来自习的人要的是「一直有咖啡」，不是「有一百种咖啡」。"},
+   {t:"菜单是门面，不能减",cost:"无成本",tag:["行业惯例","gold"],
+    fb:"后厨继续通宵备料。你在为一份「看起来专业」的菜单，付真金白银的成本。"}
+  ]},
+ {t:"深夜的敲门声",d:"晚上十点打烊时，几个考研学生在门口张望：「老板，能开到凌晨吗？图书馆十点关门，我们没地方去。」",
+  c:[
+   {t:"开通宵自习场，夜间半价",cost:"现金 −4万 · 利润 +1.5万/月",dCash:-4,dProfit:1.5,dF:{2:1.5},errc:[2,"营业时长"],tag:["蓝海 · 挖深非客户","blue"],
+    fb:"深夜十点到凌晨两点，整座城市没有第二家营业的自习空间。冷清时段变成了独家时段。"},
+   {t:"太累了，正常打烊",cost:"无成本",tag:["观望","gold"],
+    fb:"理解。但那群学生第二天在校门口的连锁自习室办了卡。"}
+  ]},
+ {t:"抄袭者出现了",d:"两条街外开了家「专注自习室」，装修和你像素级一致，还便宜两块钱。小美气得直跺脚。",
+  c:[
+   {t:"上线学习打卡和自习社群",cost:"现金 −3万 · 社交裂变拉高",dCash:-3,dF:{4:1.5},errc:[3,"学习社群"],later:[2,1],tag:["蓝海 · 深化曲线","blue"],
+    fb:"它抄得走桌椅，抄不走一起打卡三百天的同桌。当产品长出关系，价格战就打不进来了。"},
+   {t:"降价三块，比它更便宜",cost:"利润 −1万/月",dProfit:-1,dF:{0:.5},tag:["红海 · 回流","red"],
+    fb:"你把自己拖回了性价比的独木桥。明天它再降四块呢？"}
+  ]},
+ {t:"考研机构递来橄榄枝",d:"本地最大的考研机构想合作：他们的网课学员凭卡在你店里自习，机构按人头付费。",
+  c:[
+   {t:"签约，做他们的「线下校区」",cost:"现金 −5万 · 利润 +2万/月",dCash:-5,dProfit:2,errc:[3,"考研机构联营"],path:4,tag:["六路径 · 跨越互补服务","blue"],
+    fb:"网课要一个「学习发生的地方」，你要稳定客流——互补品咬合的地方，就是新市场的接缝。"},
+   {t:"不签，怕被机构绑死",cost:"无成本",tag:["观望","gold"],
+    fb:"独立是独立了，增长也只能靠自己一张一张卖卡。"}
+  ]}
+],
+C:[
+ {t:"上午十点的空店",d:"工作日上午，店里空得能听到冰箱声。而窗外，遛娃的宝妈和拎菜的阿姨络绎不绝——他们从不进来。",
+  c:[
+   {t:"推「拼咖啡」：三人成团，每杯九块",cost:"现金 −3万 · 利润 +1.5万/月",dCash:-3,dProfit:1.5,dF:{4:2,0:1},errc:[3,"社区拼单"],tag:["ERRC · 创造","blue"],
+    fb:"社区群里第一次出现了你店的接龙。对这群人来说，拼单不只是便宜——是「大家都在喝」的安全感。"},
+   {t:"发朋友圈广告吸引白领",cost:"现金 −3万",dCash:-3,tag:["红海 · 抢存量","red"],
+    fb:"白领是每家咖啡馆都在抢的人。你花钱挤进了最拥挤的战场，而门口的蓝海没人看一眼。"},
+   {t:"做 45 元高端伴手礼路线",cost:"利润 +1.5万/月 · 价格亲民大降",dProfit:1.5,dF:{0:-1,5:.5},trap:true,tag:["定价 · 走廊之外","gold"],
+    fb:"礼盒很出片。但社区群里安静得可怕——这个价格，没人舍得买给自己喝。"}
+  ]},
+ {t:"吧台后面那面墙",d:"设计师提议：把吧台后的储物区打通，改成能坐二十人的社区活动角，可以办读书会、亲子课。",
+  c:[
+   {t:"改！让店变成社区客厅",cost:"现金 −6万 · 空间体验重定义",dCash:-6,dF:{1:1.5},errc:[3,"社区客厅"],tag:["蓝海 · 重定义体验","blue"],
+    fb:"星巴克的「第三空间」是商务范儿的，你的是拖鞋能进的。同一个词，两条完全不同的曲线。"},
+   {t:"储物区挺好，别折腾",cost:"无成本",tag:["观望","gold"],
+    fb:"稳。但一家「和别家差不多」的店，凭什么让人多走两步路？"}
+  ]},
+ {t:"银发拿铁课堂",d:"常来的张阿姨嘀咕：「这洋玩意儿到底怎么喝？」你突然意识到：小区三千位老人，没一个人觉得咖啡和自己有关。",
+  c:[
+   {t:"每周办「第一杯咖啡」免费课堂",cost:"现金 −3万 · 利润 +1万/月",dCash:-3,dProfit:1,dF:{4:1,5:.5},errc:[3,"银发课堂"],later:[3,1.5],tag:["非客户 · 第三层开发","blue"],
+    fb:"张阿姨们组团来了，还带着老姐妹。最远的非客户一旦跨进门，忠诚度反而最高——因为你是唯一向他们敞开的店。"},
+   {t:"老人不喝咖啡，别白费劲",cost:"无成本",tag:["行业惯例","red"],
+    fb:"「他们不是目标客户」——每个行业都这么想，所以这片海到现在还没有船。"}
+  ]},
+ {t:"团长的提议",d:"社区团购的团长找你：能不能在你的群里顺带卖你的挂耳包、豆子和早餐三明治？",
+  c:[
+   {t:"做社区零售，店是据点不是边界",cost:"现金 −4万 · 利润 +2万/月",dCash:-4,dProfit:2,dF:{3:1,2:1},errc:[3,"社区零售"],later:[2,1],path:4,tag:["六路径 · 跨越互补品","blue"],
+    fb:"一杯咖啡的生意变成了「社区饮食入口」的生意。店面积没变，货架在群里无限延伸。"},
+   {t:"不掺和，专心做店",cost:"无成本",tag:["观望","gold"],
+    fb:"专注没错。只是隔壁便利店接下了这单生意，顺便也卖起了咖啡。"}
+  ]},
+ {t:"连锁品牌进小区了",d:"某十元咖啡连锁在小区门口开业，开业三天全场免费。小美数了数，今天进店的熟客少了一半。",
+  c:[
+   {t:"按兵不动，把熟客经营得更深",cost:"现金 −3万 · 社交与口碑拉高",dCash:-3,dF:{4:1,5:1},errc:[2,"熟客关系"],tag:["蓝海 · 深化曲线","blue"],
+    fb:"免费期一过，张阿姨们回来了——连锁店叫不出她们的名字，你记得她孙子下周满月。关系是抄不走的要素。"},
+   {t:"跟着免费一周",cost:"现金 −8万",dCash:-8,tag:["红海 · 回流","red"],
+    fb:"你用现金和连锁总部的补贴对赌。它烧的是融资，你烧的是家底。"}
+  ]},
+ {t:"加盟咨询电话",d:"有人想加盟你的「社区咖啡客厅」模式，一次付 15 万加盟费。但对方在城市另一头，你根本管不过来。",
+  c:[
+   {t:"收下加盟费，快速复制",cost:"现金 +15万 · 品质口碑受损",dCash:15,dProfit:1,dF:{5:-1},tag:["扩张 · 双刃剑","gold"],
+    fb:"钱到账了，但第一家加盟店的差评也来了。模式还没打磨牢就复制，稀释的是你最值钱的口碑。"},
+   {t:"婉拒：模式没跑通，不复制",cost:"无成本",dF:{5:.5},tag:["蓝海 · 战略定力","blue"],
+    fb:"老周听说后发来一句：「能拒绝快钱的创始人，账上的每一块钱才真正值钱。」"}
+  ]}
+],
+};
+
+/* 通用随机事件池（每局抽2个插入分支中段） */
+const POOL=[
+ {t:"咖啡豆涨价 30%",d:"云南产区减产，供应商发来调价函。后厨的成本表一夜变红。",
+  c:[
+   {t:"全线涨价 2 元",cost:"利润 −0.5万/月",dProfit:-.5,dF:{0:-.5},tag:["成本转嫁","red"],
+    fb:"涨价最容易，也最容易把刚攒下的客户交还给市场。"},
+   {t:"联合三家独立咖啡馆一起采购",cost:"现金 −3万 · 利润 +0.5万/月",dCash:-3,dProfit:.5,tag:["伙伴网络","blue"],
+    fb:"单打独斗扛不住周期，你织了一张小小的供应网——顺便认识了三个不错的老板。"},
+   {t:"换便宜豆，客户喝不出来的",cost:"利润 +1万/月",dProfit:1,dF:{5:-1},tag:["饮鸩止渴","red"],
+    fb:"这个月报表很好看。第一条「味道变了」的差评出现在第九天。"}
+  ]},
+ {t:"百万粉丝博主进店了",d:"一位探店博主举着云台走进来，小美认出了她——上周她一条视频带火了城东一家面馆。",
+  c:[
+   {t:"热情接待，送上还没上架的新品",cost:"现金 −2万 · 社交裂变+",dCash:-2,dF:{4:1},path:6,tag:["机会 · 借势","blue"],
+    fb:"视频发出当晚播放破百万。流量是浪，接得住才是海——幸好你的模式经得起看。"},
+   {t:"平常心，和普通客人一样对待",cost:"无成本",dF:{5:.5},tag:["定力","gold"],
+    fb:"她没拍视频，但在小红书写了句「被平等对待的舒服」。慢口碑也是口碑。"}
+  ]},
+ {t:"小美要离职",d:"店长小美支支吾吾：老家亲戚开了家新店，喊她回去当合伙人。她是店里唯一比你还懂客户的人。",
+  c:[
+   {t:"升她做合伙人，给 5% 分红",cost:"利润 −0.5万/月 · 口碑+",dProfit:-.5,dF:{5:.5},tag:["组织 · 留人","blue"],
+    fb:"她留下了，眼睛亮亮的。战略布局图上看不到「团队」这条要素，但每条要素都是人做出来的。"},
+   {t:"祝福她，重新招人",cost:"口碑受损",dF:{5:-.5},tag:["人才流失","red"],
+    fb:"新店员总把老客的单子记错。有些成本，不体现在账上。"}
+  ]},
+ {t:"商场快闪店邀请",d:"市中心商场邀请你去中庭开两周快闪店，免租金，但装修物料要自己出。",
+  c:[
+   {t:"去！让更多人看见这个模式",cost:"现金 −6万 · 利润 +1万/月",dCash:-6,dProfit:1,dF:{4:1},path:6,tag:["曝光 · 试水","blue"],
+    fb:"两周快闪成了模式的路演现场，还有两个商场主动来谈条件。"},
+   {t:"不去，守好基本盘",cost:"无成本",tag:["观望","gold"],
+    fb:"稳。不过话说回来——你的模式，是不是也到了该被更多人看见的时候？"}
+  ]}
+];
+
+/* 终章事件（倒数第二回合） */
+const M_FINAL={t:"巨头的目光",d:"你的模式被写进了券商的行业研究报告。星巴克宣布跟进同类业务，同时，一家基金开出收购报价。老周说：「关键时刻，别选错。」",
+ c:[
+  {t:"深化背离：把所有资源投进独门要素",cost:"现金 −10万",dCash:-10,deep:true,tag:["蓝海 · 深化曲线","blue"],
+   fb:"巨头可以抄任何一个动作，但它的整条曲线拖着几万员工和华尔街的预期，转不过来。你把长板又拉高了一截。"},
+  {t:"打价格战，守住地盘",cost:"利润 −2.5万/月",dProfit:-2.5,dF:{0:1},tag:["红海 · 回流","red"],
+   fb:"你回到了独木桥上，和一个不在乎输赢的对手互相消耗。"},
+  {t:"接受收购，落袋为安",cost:"提前结束游戏",acquire:true,tag:["体面上岸","gold"],
+   fb:"签字那天阳光很好。老周说：能上岸也是本事——但下一次，你会想游得更远。"}
+ ]};
+
+const RANKS=[
+ [500,"蓝海独角兽 🦄","巨头在研报里研究你，商学院把你写进案例。"],
+ [300,"资本宠儿","三家基金排队约你喝你自己的咖啡。"],
+ [150,"蓝海突围者","你的曲线彻底离开了巨头的影子。"],
+ [60,"小而美掌柜","不大，但每一块钱都赚得舒服。"],
+ [1,"幸存者","活着，就还有下一个版本。"],
+ [0,"红海沉船","下一局，早点离开独木桥。"]
+];
+
+/* ================= 状态与工具 ================= */
+const $=s=>document.querySelector(s);
+const screenEl=$("#screen"),hdr=$("#hdr");
+let G=null;
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function L(t){if(!G||!G.dictArr)return t;for(const[k,v]of G.dictArr)t=t.split(k).join(v);return t}
+let quipToken=0;
+async function api(path,body,ms){
+  if(location.protocol!=="https:"&&location.protocol!=="http:")return null;
+  try{
+    const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),ms||8000);
+    const r=await fetch(path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body),signal:ctl.signal});
+    clearTimeout(to);
+    if(!r.ok)return null;
+    return await r.json();
+  }catch(e){return null}
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fmt(n){return (Math.round(n*10)/10).toLocaleString("zh-CN")}
+function divergence(f){const r=(G&&G.rival)?G.rival:RIVAL;return f.reduce((s,v,i)=>s+Math.abs(v-r[i]),0)}
+function starsOf(d){return d>=16?"★★★":d>=12?"★★☆":d>=9?"★☆☆":"☆☆☆"}
+const store={
+ get best(){try{return JSON.parse(localStorage.getItem("bo_sim_best")||"null")}catch(e){return null}},
+ set best(v){try{localStorage.setItem("bo_sim_best",JSON.stringify(v))}catch(e){}}
+};
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800)}
+
+/* ================= 战略布局图 ================= */
+let shownF=null;
+function xy(i,v){return [28+i*(284/5), 118-v*18]}
+function pathOf(f){return f.map((v,i)=>xy(i,v).join(",")).join(" ")}
+function renderCanvas(target,animate){
+  const svg=$("#cv");
+  if(!shownF)shownF=target.slice();
+  const build=f=>{
+    let s=`<line x1="24" y1="118" x2="318" y2="118" stroke="#1c4468" stroke-width="1"/>`;
+    for(let g=1;g<=3;g++){const y=118-g*36;s+=`<line x1="24" y1="${y}" x2="318" y2="${y}" stroke="#12314e" stroke-width="1" stroke-dasharray="2 4"/>`}
+    s+=`<polyline points="${pathOf((G&&G.rival)?G.rival:RIVAL)}" fill="none" stroke="#ff5f66" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/>`;
+    s+=`<polyline points="${pathOf(f)}" fill="none" stroke="#45b8ff" stroke-width="2.4" stroke-linejoin="round"/>`;
+    f.forEach((v,i)=>{const [x,y]=xy(i,v);s+=`<circle cx="${x}" cy="${y}" r="3.2" fill="#45b8ff"/>`});
+    F.forEach((n,i)=>{const [x]=xy(i,0);s+=`<text x="${x}" y="130" fill="#8fb0c9" font-size="9" text-anchor="middle">${n}</text>`});
+    return s;
+  };
+  if(!animate||reduced){shownF=target.slice();svg.innerHTML=build(shownF);return}
+  const from=shownF.slice(),t0=performance.now(),dur=450;
+  function step(now){
+    const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);
+    shownF=from.map((v,i)=>v+(target[i]-v)*e);
+    svg.innerHTML=build(shownF);
+    if(k<1)requestAnimationFrame(step);else{shownF=target.slice()}
+  }
+  requestAnimationFrame(step);
+}
+function renderStats(){
+  $("#hShop").textContent=G.name;
+  $("#hMonth").textContent=G.month;
+  $("#hCash").textContent=fmt(G.cash);
+  const p=$("#hProfit");p.textContent=(G.profit>0?"+":"")+fmt(G.profit);
+  p.className=G.profit>=0?"up":"down";
+  $("#hStar").textContent=starsOf(divergence(G.f));
+}
+
+/* ================= ERRC 坐标格 ================= */
+const ERRC_META=[["剔除","ELIMINATE","#ff5f66"],["减少","REDUCE","#ffb257"],["增加","RAISE","#3ddba4"],["创造","CREATE","#45b8ff"]];
+function renderErrc(hl){
+  const n=G?G.errc.flat().length:0;
+  $("#erN").textContent=n?`(${n})`:"";
+  $("#errcGrid").innerHTML=ERRC_META.map((m,q)=>`
+    <div class="errc-cell"><h5 style="color:${m[2]}">${m[0]} ${m[1]}</h5>
+      <ul>${G.errc[q].map(l=>`<li${l===hl?' class="hl"':''}>· ${esc(l)}</li>`).join("")||'<li style="color:#4f7085">——</li>'}</ul>
+    </div>`).join("");
+}
+function showPanel(p){
+  $("#cvWrap").hidden=p!=="cv";$("#erWrap").hidden=p!=="er";
+  $("#tabCv").classList.toggle("on",p==="cv");$("#tabEr").classList.toggle("on",p==="er");
+}
+$("#tabCv").onclick=()=>showPanel("cv");
+$("#tabEr").onclick=()=>showPanel("er");
+
+/* ================= 非客户三层次同心圆 ================= */
+function tiersSVG(){
+  const ring=(r,o)=>`<circle cx="86" cy="78" r="${r}" fill="none" stroke="#45b8ff" stroke-opacity="${o}" stroke-width="1.5"/>`;
+  return `<svg viewBox="0 0 360 156" aria-label="非客户三层次同心圆" style="margin:2px 0 10px">
+    ${ring(68,.35)}${ring(47,.55)}${ring(27,.8)}
+    <circle cx="86" cy="78" r="12" fill="#c0392b" fill-opacity=".85"/>
+    <text x="86" y="81" fill="#ffd9d9" font-size="8" text-anchor="middle">现有客户</text>
+    <line x1="107" y1="66" x2="176" y2="46" stroke="#1c4468"/><line x1="128" y1="62" x2="176" y2="78" stroke="#1c4468"/><line x1="150" y1="66" x2="176" y2="110" stroke="#1c4468"/>
+    <text x="182" y="43" fill="#eaf4fb" font-size="10.5">第一层 准非客户<tspan fill="#8fb0c9">「不高兴」勉强用，随时走</tspan></text>
+    <text x="182" y="75" fill="#eaf4fb" font-size="10.5">第二层 拒绝型<tspan fill="#8fb0c9">「没想清」想过，放弃了</tspan></text>
+    <text x="182" y="107" fill="#eaf4fb" font-size="10.5">第三层 未开发型<tspan fill="#8fb0c9">「没想到」从没当回事</tspan></text>
+    <text x="182" y="132" fill="#45b8ff" font-size="10">总需求潜力 = 现有客户 + 非客户</text>
+  </svg>`;
+}
+
+/* ================= 买方效用定位图 ================= */
+function utilityHTML(){
+  const rows=[
+    ["顾客生产力",["","","<td class='pain'>✗</td>",""],""],
+    ["简单易用",["","","",""],""],
+    ["方便获取",["","<td class='pain'>✗</td>","",""],""],
+    ["趣味和形象",["","","","<td class='focus'>■</td>"],""]
+  ];
+  const cell=c=>c||"<td></td>";
+  return `<div class="umap"><table>
+    <tr><th class="lever">效用杠杆 ＼ 体验周期</th><th>发现</th><th>购买</th><th>取用</th><th>使用</th></tr>
+    ${rows.map(r=>`<tr><th class="lever">${r[0]}</th>${r[1].map(cell).join("")}</tr>`).join("")}
+  </table></div>
+  <p class="umap-note"><span style="color:var(--gold)">■</span> 行业目前的关注点：全行业都在卷「第三空间」的体验。<br>
+  <span style="color:var(--bad)">✗</span> 痛点：买一杯要专程到店（购买不便）、取一杯要排队二十分钟（浪费时间）。<br>两个 ✗ 指向同一件事：<b style="color:var(--blue)">到店太麻烦</b>——痛点所在，即蓝海所在。</p>`;
+}
+
+/* ================= 流程 ================= */
+function newGame(name,idea,ai){
+  const shared=shuffle(POOL).slice(0,2);
+  /* 行业词典完全由 Workers AI 生成的设定构成 */
+  const dict={
+    "咖啡馆":idea,
+    "喝咖啡":ai.verb||("体验"+ai.product),
+    "咖啡豆涨价 30%":ai.supply+"涨价 30%",
+    "星巴克":ai.giant,
+    "漫咖啡":ai.rival2,
+    "拿铁":ai.flagship,
+    "美式":ai.basic,
+    "啡快":"同款快取",
+    "云南产区":"上游供应商",
+    "挂耳包、豆子和早餐三明治":ai.goods||"你的周边产品",
+    "换便宜豆":"换便宜原料",
+    "咖啡":ai.product
+  };
+  G={name,month:1,cash:50,profit:-2,f:START_F.slice(),branch:null,
+     queue:[...M_EARLY,M_BRANCH],shared,tags:[],errc:[[],[],[],[]],paths:[],
+     rival:RIVAL.slice(),hist:[],pipe:[],expect:null,metGoals:0,missGoals:0,
+     priceTrap:false,dictArr:Object.entries(dict).sort((a,b)=>b[0].length-a[0].length),
+     industry:idea,aiStory:ai.story||"",
+     deepened:false,ended:false};
+  hdr.hidden=false;renderStats();renderCanvas(G.f,false);renderErrc();showPanel("cv");
+  showPrologue();
+}
+/* BOSS 式「红海必输」序章 */
+function showPrologue(){
+  window.scrollTo(0,0);
+  screenEl.innerHTML=`
+  <div class="card">
+    <p class="eyebrow">序章 · 过去一年</p>
+    ${G.aiStory?`<p class="muted" style="margin:0 0 8px">${esc(G.aiStory)}</p>`:""}
+    <h2 class="ev-title">传统打法，你都试过了</h2>
+    <ul class="prolog">
+      <li style="--d:0">第 3 月 · 全场促销 —— 客流 +12%，<b>利润 −18%</b></li>
+      <li style="--d:1">第 6 月 · 重新装修 —— 花掉 15 万，<b>好评 +5 条</b></li>
+      <li style="--d:2">第 9 月 · 一口气上 20 个新品 —— 库存翻倍，<b>爆款为零</b></li>
+      <li style="--d:3">第 12 月 · 投信息流广告 —— 曝光破百万，<b>转化 0.3%</b></li>
+    </ul>
+    <p class="prolog-sum" style="--d:4">一年下来：现金只剩 <b>50 万</b>，每月净亏 <b>2 万</b>。${esc(L("星巴克"))}的店长，甚至没注意到你做过这些。</p>
+    <p class="prolog-sum" style="--d:5">老周：「看到了吗？<b>在红海里，努力本身不是策略。</b>从下个月起，换个打法。」</p>
+    <div class="prolog-btn" style="--d:6"><button class="btn wide" id="go">进入第 1 个月 →</button></div>
+  </div>`;
+  $("#go").onclick=showEvent;
+}
+function currentEvent(){return G.queue[0]}
+function showEvent(){
+  renderStats();window.scrollTo(0,0);
+  const ev=currentEvent();
+  const total=18;
+  screenEl.innerHTML=`
+  <div class="card">
+    <div class="month-chip">第 ${G.month} 月 · 经营决策</div>
+    <h2 class="ev-title">${esc(L(ev.t))}</h2>
+    <p class="ev-desc">${esc(L(ev.d))}</p>
+    ${ev.visual==="tiers"?'<div class="tool-cap">🛠 蓝海工具 · 非客户三层次</div>'+tiersSVG():""}
+    ${shuffle(ev.c.map((_,i)=>i)).map(i=>{
+      const c=ev.c[i];
+      const cant=c.dCash&&G.cash+c.dCash<2;
+      return `<button class="choice" data-i="${i}" ${cant?"disabled":""}>
+        ${esc(L(c.t))}<span class="cost">${cant?"⚠ 现金不足 · ":""}${esc(L(c.cost||""))}</span>
+      </button>`}).join("")}
+  </div>`;
+  screenEl.querySelectorAll(".choice").forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+}
+function choose(i){
+  const ev=currentEvent(),c=ev.c[i];
+  const before={cash:G.cash,profit:G.profit};
+  if(c.dCash)G.cash+=c.dCash;
+  if(c.dProfit)G.profit+=c.dProfit;
+  if(c.dF)for(const k in c.dF)G.f[k]=Math.max(0,Math.min(6,G.f[k]+c.dF[k]));
+  if(c.deep){ /* 深化：最高的两个要素各+1 */
+    const idx=G.f.map((v,j)=>[v-RIVAL[j],j]).sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]);
+    idx.forEach(j=>G.f[j]=Math.min(6,G.f[j]+1));G.deepened=true;
+  }
+  if(c.tag)G.tags.push(c.tag);
+  G.hist.push({m:G.month,t:L(c.t),col:c.tag?c.tag[1]:"gold"});
+  if(c.later)G.pipe.push({due:G.month+c.later[0],amt:c.later[1],src:L(c.t).slice(0,12)});
+  if(c.trap){G.priceTrap=true;G.queue.splice(2,0,TRAP_EVENT)}
+  if(c.untrap)G.priceTrap=false;
+  if(c.errc)G.errc[c.errc[0]].push(L(c.errc[1]));
+  if(c.path&&!G.paths.includes(c.path))G.paths.push(c.path);
+  if(c.branch){G.branch=c.branch;
+    const arr=BRANCH_EVENTS[c.branch].slice();
+    arr.splice(2,0,G.shared[0]);arr.splice(5,0,G.shared[1]);
+    G.queue=[ev,...arr,M_FINAL]; /* ev 占位，advance 时 shift */
+  }
+  renderStats();renderCanvas(G.f,true);
+  showFeedback(c,ev.t,()=>{
+    if(c.acquire)return endGame("acquired");
+    advance();
+  });
+}
+function showFeedback(c,evTitle,next){
+  window.scrollTo(0,0);
+  const deltas=[];
+  if(c.dCash)deltas.push(`<span class="delta ${c.dCash>0?"up":"down"}">现金 ${c.dCash>0?"+":""}${fmt(c.dCash)}万</span>`);
+  if(c.dProfit)deltas.push(`<span class="delta ${c.dProfit>0?"up":"down"}">月利润 ${c.dProfit>0?"+":""}${fmt(c.dProfit)}万</span>`);
+  if(c.dF)for(const k in c.dF){const d=c.dF[k];deltas.push(`<span class="delta ${d>0?"up":"down"}">${F[k]} ${d>0?"+":""}${d}</span>`)}
+  if(c.deep)deltas.push(`<span class="delta up">独门要素 +1</span>`);
+  if(c.later)deltas.push(`<span class="delta up">🌱 ${c.later[0]} 个月后：月利润再 +${fmt(c.later[1])}万</span>`);
+  if(c.errc)deltas.push(`<span class="delta" style="color:${ERRC_META[c.errc[0]][2]}">⊞ 记入 ERRC「${ERRC_META[c.errc[0]][0]}」</span>`);
+  if(c.path)deltas.push(`<span class="delta up">六路径 · 路径${"一二三四五六"[c.path-1]}点亮</span>`);
+  if(c.errc){renderErrc(c.errc[1]);showPanel("er")}
+  screenEl.innerHTML=`
+  <div class="card">
+    <span class="tag ${c.tag?c.tag[1]:"gold"}">${c.tag?esc(c.tag[0]):"抉择"}</span>
+    <p class="fb-text">${esc(L(c.fb))}</p>
+    ${c.visual==="utility"?'<div class="tool-cap">🛠 蓝海工具 · 买方效用定位图</div>'+utilityHTML():""}
+    <div class="delta-row">${deltas.join("")||'<span class="delta">— 本月无数字变化 —</span>'}</div>
+    <div id="quipSlot"></div>
+    <button class="btn wide" id="nx">进入下一个月 →</button>
+  </div>`;
+  $("#nx").onclick=()=>{showPanel("cv");next()};$("#nx").focus();
+  /* Workers AI：老周的实时毒舌点评（异步到达，失败静默） */
+  const tok=++quipToken;
+  api("/api/quip",{industry:G.industry,event:L(evTitle||""),choice:L(c.t),
+    tag:c.tag?c.tag[0]:"",cash:Math.round(G.cash),profit:Math.round(G.profit*10)/10,month:G.month},9000)
+    .then(r=>{
+      if(r&&r.quip&&tok===quipToken){
+        const el=$("#quipSlot");
+        if(el)el.innerHTML=`<p class="quip">🎙 老周：${esc(r.quip)}</p>`;
+      }
+    });
+}
+function advance(){
+  G.queue.shift();
+  G.month++;
+  G.cash+=G.profit;
+  /* 延迟投入见效（啤酒游戏式滞后反馈） */
+  G.pipe=G.pipe.filter(pp=>{
+    if(G.month>=pp.due){G.profit+=pp.amt;toast("🌱 「"+pp.src+"」开始见效：月利润 +"+fmt(pp.amt)+"万");return false}
+    return true});
+  /* 巨头模仿：你最强的要素会被追赶（Markstrat 式竞争动态） */
+  if(G.month===10||G.month===13)imitate();
+  renderStats();
+  if(G.cash<=0)return endGame("bankrupt");
+  if(G.cash<12)toast("⚠ 现金吃紧，只剩 "+fmt(G.cash)+" 万");
+  if(G.queue.length===0)return endGame("final");
+  if([4,7,10,13].includes(G.month))return showReport();
+  showEvent();
+}
+function imitate(){
+  let bi=-1,bd=1;
+  G.f.forEach((v,i)=>{const d=v-G.rival[i];if(d>bd){bd=d;bi=i}});
+  if(bi<0)return;
+  G.rival[bi]=Math.min(6,G.rival[bi]+0.8);
+  renderCanvas(G.f,false);
+  toast("⚠ 巨头正在模仿你的「"+F[bi]+"」，红线逼近了");
+}
+
+/* ================= 董事会季报（GLO-BUS 式投资人预期） ================= */
+function estValue(){
+  const div=divergence(G.f);
+  return Math.max(0,Math.round((G.profit*36+G.cash)*(1+Math.max(0,div-7)/10)));
+}
+function zhouComment(div){
+  if(G.profit<0&&div<9)return "还在红海里泡着：利润为负、曲线贴着巨头。再想想那份调研报告。";
+  if(G.profit<0)return "曲线开始背离了，但利润还是负的——差异化没换来钱，检查成本结构。";
+  if(div<9)return "赚钱了，但曲线还平。今天的利润只是巨头暂时懒得理你，这不叫护城河。";
+  if(div<14)return "利润转正、曲线在背离。方向对了，把长板再拉长一截。";
+  return "利润与背离双高。基金的人开始翻你的报表了，稳住节奏。";
+}
+function showReport(){
+  window.scrollTo(0,0);renderStats();
+  const q=Math.round((G.month-1)/3);
+  const div=divergence(G.f);
+  let verdict="";
+  if(G.expect){
+    const ok=G.profit>=G.expect.p&&div>=G.expect.d;
+    if(ok){G.metGoals++;verdict=`<p class="exp-ok">✓ 上季预期兑现（月利润 ≥ ${G.expect.p} 万，背离 ≥ ${G.expect.d}）。老周在群里发了个 👍</p>`}
+    else{G.missGoals++;verdict=`<p class="exp-miss">✗ 上季预期落空（要求月利润 ≥ ${G.expect.p} 万、背离 ≥ ${G.expect.d}）。老周：「下季度，我要看到动作。」</p>`}
+  }
+  const T=[[0,9],[3,12],[5,14],[7,16]][Math.min(q-1,3)];
+  G.expect={p:T[0],d:T[1]};
+  screenEl.innerHTML=`
+  <div class="card">
+    <p class="eyebrow">董事会季报 · 第 ${q} 季度（第 ${G.month} 月初）</p>
+    <div class="rep-grid">
+      <div class="rep-cell"><span>现金</span><b>${fmt(G.cash)} 万</b></div>
+      <div class="rep-cell"><span>月利润</span><b class="${G.profit>=0?"up":"down"}">${G.profit>0?"+":""}${fmt(G.profit)} 万</b></div>
+      <div class="rep-cell"><span>背离度</span><b>${starsOf(div)}</b></div>
+      <div class="rep-cell"><span>估值预估</span><b>¥ ${estValue()} 万</b></div>
+    </div>
+    ${verdict}
+    <p class="fb-text" style="margin-top:10px">老周的批注：「${zhouComment(div)}」</p>
+    <p class="exp-next">📌 下季预期：月利润 ≥ ${T[0]} 万，且背离度 ≥ ${T[1]}。兑现预期会写进最终估值。</p>
+    <button class="btn wide" id="nx">收到，继续经营 →</button>
+  </div>`;
+  $("#nx").onclick=showEvent;$("#nx").focus();
+}
+
+/* ================= 结局 ================= */
+function debriefSVG(){
+  const line=(f,color,w,dash)=>`<polyline points="${pathOf(f)}" fill="none" stroke="${color}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:""}/>`;
+  let g=`<line x1="24" y1="118" x2="318" y2="118" stroke="#1c4468" stroke-width="1"/>`;
+  for(let k=1;k<=3;k++){const y=118-k*36;g+=`<line x1="24" y1="${y}" x2="318" y2="${y}" stroke="#12314e" stroke-width="1" stroke-dasharray="2 4"/>`}
+  F.forEach((n,i)=>{const [x]=xy(i,0);g+=`<text x="${x}" y="130" fill="#8fb0c9" font-size="9" text-anchor="middle">${n}</text>`});
+  return `<svg viewBox="0 0 340 132" aria-label="复盘：开局与终局价值曲线对比">${g}
+    ${line(START_F,"#4f7085",1.5,"3 4")}${line(G.rival,"#ff5f66",1.5,"5 4")}${line(G.f,"#45b8ff",2.4)}</svg>`;
+}
+function endGame(kind){
+  G.ended=true;window.scrollTo(0,0);
+  const div=divergence(G.f);
+  if(G.expect){(G.profit>=G.expect.p&&div>=G.expect.d)?G.metGoals++:G.missGoals++;G.expect=null;}
+  let val,rank,line;
+  if(kind==="bankrupt"){
+    val=0;rank=RANKS[5];
+    line=L(`第 ${G.month} 个月，现金归零。对面星巴克的店员送来一杯拿铁：节哀，同行。`);
+  }else if(kind==="acquired"){
+    val=Math.max(30,Math.round(G.cash+Math.max(0,G.profit)*20+60));
+    if(G.priceTrap)val=Math.round(val*.5);
+    rank=[null,"体面上岸 ⛵","收购协议签订。你套现离场——下一局，试试游到更深的海域？"];
+    line=`第 ${G.month} 个月，你在收购协议上签了字。`;
+  }else{
+    val=Math.max(0,Math.round((G.profit*36+G.cash)*(1+Math.max(0,div-7)/10)))+G.metGoals*30;
+    if(G.priceTrap)val=Math.round(val*.5);
+    rank=RANKS.find(r=>val>=r[0])||RANKS[5];
+    line=`第 ${G.month} 个月，老周带着基金完成了尽调。`;
+  }
+  const blueTags=G.tags.filter(t=>t[1]==="blue").length;
+  const redTags=G.tags.filter(t=>t[1]==="red").length;
+  const best=store.best;
+  const isBest=!best||val>best.val;
+  if(isBest)store.best={val,rank:rank[1]};
+  const shareText=`我在《蓝海突围》把「${G.name}」经营到估值 ¥${val} 万，获得称号「${rank[1]}」（背离度 ${starsOf(div)}）。你能超过我吗？🌊`;
+  screenEl.innerHTML=`
+  <div class="card" style="text-align:center">
+    <p class="eyebrow">经营报告 · ${esc(G.name)}</p>
+    <p class="muted" style="margin:0">${esc(line)}</p>
+    <div class="end-rank">${esc(rank[1])}</div>
+    <p class="end-val">公司估值<br><b>¥ ${val.toLocaleString("zh-CN")}</b> 万</p>
+    <p class="end-line">${esc(rank[2])}</p>
+    <div class="chips">
+      <span class="tag blue">蓝海决策 × ${blueTags}</span>
+      <span class="tag red">红海决策 × ${redTags}</span>
+      <span class="tag gold">存活 ${G.month} 个月 · 背离 ${starsOf(div)}</span>
+      ${G.priceTrap?'<span class="tag red">⚠ 需求锁死 · 定价在走廊之外，估值 ×0.5</span>':""}
+    </div>
+    <div class="tool-cap">本局 ERRC 四步动作</div>
+    <div class="chips">${ERRC_META.map((m,q)=>`<span class="tag" style="color:${m[2]};border-color:${m[2]}44;background:${m[2]}11">${m[0]} × ${G.errc[q].length}</span>`).join("")}</div>
+    <div class="chips"><span class="tag gold">董事会预期：兑现 ${G.metGoals} 次 · 落空 ${G.missGoals} 次${G.metGoals?`（估值 +${G.metGoals*30} 万）`:""}</span></div>
+    <div class="tool-cap">六路径 · 你点亮了 ${G.paths.length} 条</div>
+    <div class="paths-row">${["跨界创新","错位竞争","重定义买方","互补方案","情感/功能","塑造潮流"].map((n,i)=>`<span class="pchip${G.paths.includes(i+1)?" on":""}">${G.paths.includes(i+1)?"✦":"·"} 路径${"一二三四五六"[i]} ${n}</span>`).join("")}</div>
+    <div class="tool-cap">复盘 · AS-IS → TO-BE 价值曲线</div>
+    <div class="canvas-wrap" style="margin-top:2px">
+      ${debriefSVG()}
+      <div class="canvas-cap"><span style="color:#4f7085">╌ 开局的你</span><span class="you">━ 如今的你</span><span class="rival">╌ 巨头（也动了）</span></div>
+    </div>
+    <div class="tool-cap">复盘 · 决策时间线</div>
+    <ul class="hist">${G.hist.map(h=>`<li><span class="dot ${h.col}"></span>第${h.m}月 · ${esc(h.t)}</li>`).join("")}</ul>
+    <p class="muted" style="font-size:13px">${isBest?"🏆 新纪录！":best?`历史最佳：¥${best.val} 万 · ${esc(best.rank)}`:""}</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+      <button class="btn" id="again">再开一家店</button>
+      <button class="btn ghost" id="share">复制战绩，发同学群</button>
+    </div>
+  </div>`;
+  $("#again").onclick=()=>{shownF=null;showHome()};
+  $("#share").onclick=()=>{
+    (navigator.clipboard?navigator.clipboard.writeText(shareText):Promise.reject())
+      .then(()=>toast("战绩已复制，去群里嘚瑟吧"))
+      .catch(()=>{prompt("手动复制你的战绩：",shareText)});
+  };
+}
+
+/* ================= 首页 ================= */
+function showHome(){
+  hdr.hidden=true;G=null;
+  const best=store.best;
+  screenEl.innerHTML=`
+  <div class="hero">
+    <div class="glyph">🌊</div>
+    <h1>蓝海突围</h1>
+    <p class="sub">AI 创业经营模拟 · 一局约 6 分钟</p>
+    ${best?`<p class="best">历史最佳：¥${best.val} 万 · ${esc(best.rank)}</p>`:""}
+  </div>
+  <div class="card">
+    <p class="story">写下你的创业方向，AI 会为你生成整个行业：巨头、竞品、产品与背景。开局都一样——账上现金 <b>50 万</b>，每月净亏 <b>2 万</b>，行业巨头就开在对面。<br>
+    投资人老周只说了一句话：<b>「在红海里模仿巨头，只有死路一条。」</b></p>
+    <div class="name-row">
+      <input id="ideaInput" maxlength="12" placeholder="你的创业方向，如：宠物烘焙店" value="咖啡店">
+    </div>
+    <div class="chips" style="justify-content:flex-start;margin:6px 0 10px">
+      ${IDEAS.map(i=>`<button class="pchip idea-chip" data-i="${i}">${i}</button>`).join("")}
+    </div>
+    <div class="name-row">
+      <input id="shopName" maxlength="10" placeholder="给你的店起个名字" value="${esc(NAMES[Math.floor(Math.random()*NAMES.length)])}">
+      <button class="dice" id="dice" title="换一个名字">🎲</button>
+    </div>
+    <button class="btn wide" id="start" style="margin-top:12px">开业 🚀</button>
+  </div>`;
+  screenEl.querySelectorAll(".idea-chip").forEach(b=>b.onclick=()=>{$("#ideaInput").value=b.dataset.i});
+  $("#dice").onclick=()=>{$("#shopName").value=NAMES[Math.floor(Math.random()*NAMES.length)]};
+  $("#start").onclick=async()=>{
+    const n=$("#shopName").value.trim();
+    if(!n){$("#shopName").classList.add("shake");setTimeout(()=>$("#shopName").classList.remove("shake"),350);return}
+    const idea=$("#ideaInput").value.trim();
+    if(!idea){$("#ideaInput").classList.add("shake");setTimeout(()=>$("#ideaInput").classList.remove("shake"),350);return}
+    const sb=$("#start");sb.disabled=true;sb.textContent="🤖 AI 正在生成你的行业…";
+    let ai=null;
+    try{ai=JSON.parse(localStorage.getItem("bo_ai_"+idea)||"null")}catch(e){}
+    if(!ai){
+      ai=await api("/api/theme",{idea},15000);
+      if(ai&&ai.giant){try{localStorage.setItem("bo_ai_"+idea,JSON.stringify(ai))}catch(e){}}
+    }
+    if(!ai||!ai.giant||!ai.product){
+      toast("⚠ AI 生成失败，请重试");
+      sb.disabled=false;sb.textContent="开业 🚀";
+      return;
+    }
+    shownF=null;newGame(n,idea,ai);
+  };
+}
+showHome();
+</script>
+
+</body>
+</html>

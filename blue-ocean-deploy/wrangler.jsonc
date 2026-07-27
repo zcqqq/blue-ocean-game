@@ -1,0 +1,8 @@
+{
+  "name": "blue-ocean-game",
+  "main": "src/index.js",
+  "compatibility_date": "2026-07-01",
+  "assets": { "directory": "./public" },
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": true }
+}
